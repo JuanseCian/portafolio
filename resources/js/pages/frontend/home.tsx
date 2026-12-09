@@ -8,17 +8,11 @@ import ContactForm from '@/components/frontend/contact-form';
 import ProjectPanels from '@/components/frontend/project-panels';
 import Reveal from '@/components/frontend/reveal';
 import Elias, { type EliasBook } from '@/components/ui/elias-author-hero';
-
-type Project = {
-    number: string;
-    name: string;
-    category: string;
-    description: string;
-    url: string;
-    host: string;
-    mark: string;
-    logo: string;
-};
+import {
+    frontendProjects,
+    frontendTechnologies,
+    type FrontendProject,
+} from '@/data/frontend-projects';
 
 type Service = {
     number: string;
@@ -56,7 +50,7 @@ type LocalizedPageCopy = {
         description: string;
         visit: string;
     };
-    projects: Project[];
+    projects: FrontendProject[];
     servicesHeading: {
         label: string;
         title: string[];
@@ -225,30 +219,7 @@ const copy: Record<SiteLanguage, LocalizedPageCopy> = {
                 'Dos proyectos públicos para ver cómo llevo una necesidad concreta a una experiencia digital clara.',
             visit: 'Ver proyecto',
         },
-        projects: [
-            {
-                number: '01',
-                name: 'Delicias SN',
-                category: 'E-commerce / Pastelería artesanal',
-                description:
-                    'Catálogo digital para descubrir productos, encargar pedidos y coordinar celebraciones en San Nicolás.',
-                url: 'https://deliciassn.com/',
-                host: 'deliciassn.com',
-                mark: 'Delicias',
-                logo: '/assets/img/icono_delicias.webp',
-            },
-            {
-                number: '02',
-                name: 'Desarrollo Humano SN',
-                category: 'Portal institucional / Gestión social',
-                description:
-                    'Portal institucional con acceso a sistemas de acompañamiento y gestión comunitaria.',
-                url: 'https://desarrollohumanosn.com/',
-                host: 'desarrollohumanosn.com',
-                mark: 'Desarrollo humano',
-                logo: '/assets/img/SN_icono.webp',
-            },
-        ],
+        projects: frontendProjects.es,
         servicesHeading: {
             label: '/ lo que puedo hacer / 02',
             title: ['Una solución', 'a la medida del problema.'],
@@ -381,30 +352,7 @@ const copy: Record<SiteLanguage, LocalizedPageCopy> = {
                 'Two public projects that show how I turn a concrete need into a clear digital experience.',
             visit: 'View project',
         },
-        projects: [
-            {
-                number: '01',
-                name: 'Delicias SN',
-                category: 'E-commerce / Artisan bakery',
-                description:
-                    'Digital catalog to discover products, place orders and coordinate celebrations in San Nicolás.',
-                url: 'https://deliciassn.com/',
-                host: 'deliciassn.com',
-                mark: 'Delicias',
-                logo: '/assets/img/icono_delicias.webp',
-            },
-            {
-                number: '02',
-                name: 'Desarrollo Humano SN',
-                category: 'Institutional portal / Social management',
-                description:
-                    'Institutional portal with access to community support and management systems.',
-                url: 'https://desarrollohumanosn.com/',
-                host: 'desarrollohumanosn.com',
-                mark: 'Human development',
-                logo: '/assets/img/SN_icono.webp',
-            },
-        ],
+        projects: frontendProjects.en,
         servicesHeading: {
             label: '/ what I can do / 02',
             title: ['A solution', 'shaped by the problem.'],
@@ -511,17 +459,6 @@ const copy: Record<SiteLanguage, LocalizedPageCopy> = {
         },
     },
 };
-
-const technologies = [
-    'Laravel',
-    'PHP',
-    'React',
-    'TypeScript',
-    'MySQL',
-    'Tailwind CSS',
-    'Git',
-    'n8n',
-];
 
 export default function Home() {
     const { language } = useSiteLanguage();
@@ -796,7 +733,7 @@ export default function Home() {
                             </h2>
                         </Reveal>
                         <Reveal className="flex flex-wrap content-start gap-3">
-                            {technologies.map((technology) => (
+                            {frontendTechnologies.map((technology) => (
                                 <span
                                     key={technology}
                                     className="border border-border px-4 py-3 font-display text-lg tracking-[-0.04em] transition-colors duration-200 hover:border-accent hover:text-accent"

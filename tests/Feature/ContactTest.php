@@ -33,7 +33,7 @@ test('visitors can send a contact request', function () {
         ContactRequestReceived::class,
         fn (ContactRequestReceived $mail): bool => $mail->hasTo(
             'juansegundocian@gmail.com',
-        ),
+        ) && $mail->hasReplyTo('ana@example.com'),
     );
 });
 

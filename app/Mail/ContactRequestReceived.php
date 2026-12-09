@@ -26,6 +26,7 @@ class ContactRequestReceived extends Mailable
     {
         return new Envelope(
             subject: "Nueva consulta de {$this->contact->name}",
+            replyTo: [$this->contact->email],
         );
     }
 
