@@ -40,7 +40,7 @@ export default function SiteFooter() {
                 <div className="max-w-sm">
                     <Link
                         href="/"
-                        className="inline-flex items-center font-display text-sm font-semibold focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                        className="inline-flex items-center font-display text-sm font-semibold focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none"
                     >
                         Juan Segundo Cian
                     </Link>
@@ -84,7 +84,7 @@ export default function SiteFooter() {
                     <div className="mt-5 flex flex-col items-start gap-3">
                         <a
                             href="#contacto"
-                            className="group inline-flex items-center gap-2 font-display text-lg font-medium tracking-[-0.03em] focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                            className="group inline-flex items-center gap-2 font-display text-lg font-medium focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none"
                         >
                             {labels.nextLink}
                             <ArrowUpRight

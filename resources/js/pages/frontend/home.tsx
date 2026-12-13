@@ -7,7 +7,12 @@ import {
 import ContactForm from '@/components/frontend/contact-form';
 import ProjectPanels from '@/components/frontend/project-panels';
 import Reveal from '@/components/frontend/reveal';
-import Elias, { type EliasBook } from '@/components/ui/elias-author-hero';
+import RoninHero from '@/components/frontend/ronin-hero';
+import {
+    TestimonialsSplit,
+    type SplitTestimonialItem,
+} from '@/components/ui/split-testimonial';
+import { frontendPortrait } from '@/data/frontend-profile';
 import {
     frontendProjects,
     frontendTechnologies,
@@ -35,20 +40,23 @@ type LocalizedPageCopy = {
         roles: string[];
         headline: string[];
         description: string;
-        books: EliasBook[];
-        bookOpen: string;
-        bookClose: string;
+        primaryAction: string;
+        secondaryAction: string;
     };
     intro: {
         label: string;
-        title: string;
-        body: string;
+        next: string;
+        goTo: (position: number, total: number) => string;
+        statements: SplitTestimonialItem[];
     };
     projectsHeading: {
         label: string;
         title: string[];
         description: string;
         visit: string;
+        visitSite: string;
+        newTab: string;
+        site: string;
     };
     projects: FrontendProject[];
     servicesHeading: {
@@ -89,104 +97,6 @@ type LocalizedPageCopy = {
     };
 };
 
-const makeBooks = (language: SiteLanguage): EliasBook[] => {
-    if (language === 'en') {
-        return [
-            {
-                label: '01 / Listen',
-                title: 'Listen',
-                coverLines: ['Understand', 'the context'],
-                topics: ['Context', 'Priorities'],
-                art: 'sunrise',
-                colors: { cover: '#d8c7ff', type: '#241234', spine: '#a98bd5' },
-                chapter: '01',
-                chapterTitle: 'Context',
-                text: 'The important part starts before the tool.',
-            },
-            {
-                label: '02 / Organize',
-                title: 'Organize',
-                coverLines: ['Shape', 'the problem'],
-                topics: ['Flows', 'Decisions'],
-                art: 'lamp',
-                colors: { cover: '#d7e3e1', type: '#17302c', spine: '#86b4ad' },
-                chapter: '02',
-                chapterTitle: 'Clarity',
-                text: 'A visible structure makes progress possible.',
-            },
-            {
-                label: '03 / Build',
-                title: 'Build',
-                coverLines: ['Make it', 'work'],
-                topics: ['Product', 'Iteration'],
-                art: 'path',
-                colors: { cover: '#e5d8f5', type: '#28143d', spine: '#a98bd5' },
-                chapter: '03',
-                chapterTitle: 'Delivery',
-                text: 'Technology matters when it finds its place.',
-            },
-            {
-                label: '04 / Evolve',
-                title: 'Evolve',
-                coverLines: ['Keep', 'learning'],
-                topics: ['Measure', 'Improve'],
-                art: 'days',
-                colors: { cover: '#d9e8f5', type: '#173047', spine: '#9fc1dc' },
-                chapter: '04',
-                chapterTitle: 'Continuity',
-                text: 'Launch is the beginning of another conversation.',
-            },
-        ];
-    }
-
-    return [
-        {
-            label: '01 / Escuchar',
-            title: 'Escuchar',
-            coverLines: ['Entender', 'el contexto'],
-            topics: ['Contexto', 'Prioridades'],
-            art: 'sunrise',
-            colors: { cover: '#d8c7ff', type: '#241234', spine: '#a98bd5' },
-            chapter: '01',
-            chapterTitle: 'Contexto',
-            text: 'Lo importante empieza antes de la herramienta.',
-        },
-        {
-            label: '02 / Ordenar',
-            title: 'Ordenar',
-            coverLines: ['Dar forma', 'al problema'],
-            topics: ['Flujos', 'Decisiones'],
-            art: 'lamp',
-            colors: { cover: '#d7e3e1', type: '#17302c', spine: '#86b4ad' },
-            chapter: '02',
-            chapterTitle: 'Claridad',
-            text: 'Una estructura visible permite avanzar.',
-        },
-        {
-            label: '03 / Construir',
-            title: 'Construir',
-            coverLines: ['Hacer', 'que funcione'],
-            topics: ['Producto', 'Iteración'],
-            art: 'path',
-            colors: { cover: '#e5d8f5', type: '#28143d', spine: '#a98bd5' },
-            chapter: '03',
-            chapterTitle: 'Entrega',
-            text: 'La tecnología vale cuando encuentra su lugar.',
-        },
-        {
-            label: '04 / Evolucionar',
-            title: 'Evolucionar',
-            coverLines: ['Seguir', 'aprendiendo'],
-            topics: ['Medir', 'Mejorar'],
-            art: 'days',
-            colors: { cover: '#d9e8f5', type: '#173047', spine: '#9fc1dc' },
-            chapter: '04',
-            chapterTitle: 'Continuidad',
-            text: 'El lanzamiento es el comienzo de otra conversación.',
-        },
-    ];
-};
-
 const copy: Record<SiteLanguage, LocalizedPageCopy> = {
     es: {
         seo: {
@@ -203,25 +113,53 @@ const copy: Record<SiteLanguage, LocalizedPageCopy> = {
             headline: ['Construyo', 'claridad digital.'],
             description:
                 'Soluciones digitales para comercios, emprendimientos y empresas que necesitan darse a conocer, ordenar su operación y registrar mejor lo que hacen.',
-            books: makeBooks('es'),
-            bookOpen: 'Abrir proceso',
-            bookClose: 'Cerrar proceso',
+            primaryAction: 'Ver proyectos',
+            secondaryAction: 'Hablemos',
         },
         intro: {
-            label: '/ quién soy',
-            title: 'No soy una empresa. Soy Juan Segundo Cian.',
-            body: 'Trabajo cerca de las personas que tienen un problema concreto y necesitan convertirlo en una herramienta que puedan entender y usar. Pienso la estrategia, diseño la experiencia y construyo el sistema.',
+            label: 'quién soy',
+            next: 'Siguiente',
+            goTo: (position, total) => `Ver ${position} de ${total}`,
+            statements: [
+                {
+                    id: 'who',
+                    tag: 'Quién soy',
+                    quote: 'No soy una empresa. Soy Juan Segundo Cian.',
+                    detail: 'Trabajo cerca de las personas que tienen un problema concreto y necesitan convertirlo en una herramienta que puedan entender y usar.',
+                    name: 'Juan Segundo Cian',
+                    role: 'Técnico Superior en Análisis en Sistemas',
+                },
+                {
+                    id: 'how',
+                    tag: 'Cómo trabajo',
+                    quote: 'Pienso la estrategia, diseño la experiencia y construyo el sistema.',
+                    detail: 'Cada proyecto empieza con una conversación honesta sobre el problema, el contexto y lo que realmente tiene que cambiar.',
+                    name: 'Juan Segundo Cian',
+                    role: 'Desarrollador Full Stack',
+                },
+                {
+                    id: 'direct',
+                    tag: 'Trato directo',
+                    quote: 'Podés hablar directamente conmigo durante todo el proceso.',
+                    detail: 'Cuando el proyecto lo requiere, coordino colaboraciones puntuales.',
+                    name: 'Juan Segundo Cian',
+                    role: 'Sistemas digitales',
+                },
+            ],
         },
         projectsHeading: {
-            label: '/ trabajo seleccionado / 01',
+            label: 'trabajo seleccionado / 01',
             title: ['Proyectos', 'que tienen uso real.'],
             description:
                 'Dos proyectos públicos para ver cómo llevo una necesidad concreta a una experiencia digital clara.',
             visit: 'Ver proyecto',
+            visitSite: 'Visitar sitio',
+            newTab: 'se abre en una pestaña nueva',
+            site: 'Sitio',
         },
         projects: frontendProjects.es,
         servicesHeading: {
-            label: '/ lo que puedo hacer / 02',
+            label: 'lo que puedo hacer / 02',
             title: ['Una solución', 'a la medida del problema.'],
             description:
                 'No parto de un paquete cerrado. Elijo el nivel justo de diseño y tecnología para que el resultado sea útil y sostenible.',
@@ -253,7 +191,7 @@ const copy: Record<SiteLanguage, LocalizedPageCopy> = {
             },
         ],
         process: {
-            label: '/ cómo trabajo / 03',
+            label: 'cómo trabajo / 03',
             title: 'Primero entiendo. Después construyo.',
             body: 'Cada proyecto empieza con una conversación honesta sobre el problema, el contexto y lo que realmente tiene que cambiar.',
             steps: [
@@ -284,7 +222,7 @@ const copy: Record<SiteLanguage, LocalizedPageCopy> = {
             ],
         },
         profile: {
-            label: '/ sobre mí / 04',
+            label: 'sobre mí / 04',
             title: 'Código, sistemas y una mirada curiosa.',
             body: 'Tengo más de dos años de experiencia en desarrollo web Full Stack, trabajando con Laravel, React, MySQL y microservicios. Soy Analista en Sistemas y también me formé en Ethical Hacking. Me interesa entender cómo funcionan las cosas para poder construirlas mejor.',
             action: 'Hablemos de tu problema',
@@ -296,12 +234,12 @@ const copy: Record<SiteLanguage, LocalizedPageCopy> = {
             ],
         },
         stack: {
-            label: '/ herramientas / 05',
+            label: 'herramientas / 05',
             title: 'La herramienta sigue al problema.',
             body: 'Trabajo con tecnologías que puedo explicar, sostener y adaptar a la realidad de cada proyecto.',
         },
         faq: {
-            label: '/ preguntas',
+            label: 'preguntas',
             title: 'Antes de empezar.',
             items: [
                 [
@@ -319,7 +257,7 @@ const copy: Record<SiteLanguage, LocalizedPageCopy> = {
             ],
         },
         contact: {
-            label: '/ siguiente movimiento',
+            label: 'siguiente movimiento',
             title: 'Contame qué necesitás ordenar.',
             body: 'Si tenés una idea, un proceso que se volvió difícil de manejar o una presencia digital que necesita más claridad, escribime.',
             emailLabel: 'También podés escribirme directamente',
@@ -336,25 +274,53 @@ const copy: Record<SiteLanguage, LocalizedPageCopy> = {
             headline: ['I build', 'digital clarity.'],
             description:
                 'Digital solutions for shops, ventures and companies that need to be found, organize their operations and keep a clearer record of what they do.',
-            books: makeBooks('en'),
-            bookOpen: 'Open process',
-            bookClose: 'Close process',
+            primaryAction: 'View projects',
+            secondaryAction: 'Let’s talk',
         },
         intro: {
-            label: '/ who I am',
-            title: 'I am not a company. I am Juan Segundo Cian.',
-            body: 'I work close to people who have a concrete problem and need to turn it into a tool they can understand and use. I think through the strategy, design the experience and build the system.',
+            label: 'who I am',
+            next: 'Next',
+            goTo: (position, total) => `Show ${position} of ${total}`,
+            statements: [
+                {
+                    id: 'who',
+                    tag: 'Who I am',
+                    quote: 'I am not a company. I am Juan Segundo Cian.',
+                    detail: 'I work close to people who have a concrete problem and need to turn it into a tool they can understand and use.',
+                    name: 'Juan Segundo Cian',
+                    role: 'Technical consultant',
+                },
+                {
+                    id: 'how',
+                    tag: 'How I work',
+                    quote: 'I think through the strategy, design the experience and build the system.',
+                    detail: 'Every project starts with an honest conversation about the problem, the context and what truly needs to change.',
+                    name: 'Juan Segundo Cian',
+                    role: 'Full Stack',
+                },
+                {
+                    id: 'direct',
+                    tag: 'Direct contact',
+                    quote: 'You can talk directly with me throughout the process.',
+                    detail: 'When a project needs it, I coordinate focused collaborations.',
+                    name: 'Juan Segundo Cian',
+                    role: 'Digital systems',
+                },
+            ],
         },
         projectsHeading: {
-            label: '/ selected work / 01',
+            label: 'selected work / 01',
             title: ['Projects', 'with real use.'],
             description:
                 'Two public projects that show how I turn a concrete need into a clear digital experience.',
             visit: 'View project',
+            visitSite: 'Visit site',
+            newTab: 'opens in a new tab',
+            site: 'Site',
         },
         projects: frontendProjects.en,
         servicesHeading: {
-            label: '/ what I can do / 02',
+            label: 'what I can do / 02',
             title: ['A solution', 'shaped by the problem.'],
             description:
                 'I do not start from a fixed package. I choose the right level of design and technology so the result is useful and sustainable.',
@@ -386,7 +352,7 @@ const copy: Record<SiteLanguage, LocalizedPageCopy> = {
             },
         ],
         process: {
-            label: '/ how I work / 03',
+            label: 'how I work / 03',
             title: 'First I understand. Then I build.',
             body: 'Every project starts with an honest conversation about the problem, the context and what truly needs to change.',
             steps: [
@@ -417,7 +383,7 @@ const copy: Record<SiteLanguage, LocalizedPageCopy> = {
             ],
         },
         profile: {
-            label: '/ about me / 04',
+            label: 'about me / 04',
             title: 'Code, systems and a curious point of view.',
             body: 'I have more than two years of experience in Full Stack web development, working with Laravel, React, MySQL and microservices. I am a Systems Analyst and also trained in Ethical Hacking. I like understanding how things work so I can build them better.',
             action: 'Let’s talk about your problem',
@@ -429,12 +395,12 @@ const copy: Record<SiteLanguage, LocalizedPageCopy> = {
             ],
         },
         stack: {
-            label: '/ tools / 05',
+            label: 'tools / 05',
             title: 'The tool follows the problem.',
             body: 'I work with technologies I can explain, maintain and adapt to the reality of each project.',
         },
         faq: {
-            label: '/ questions',
+            label: 'questions',
             title: 'Before we start.',
             items: [
                 [
@@ -452,7 +418,7 @@ const copy: Record<SiteLanguage, LocalizedPageCopy> = {
             ],
         },
         contact: {
-            label: '/ next move',
+            label: 'next move',
             title: 'Tell me what you need to organize.',
             body: 'If you have an idea, a process that became difficult to manage or a digital presence that needs more clarity, write to me.',
             emailLabel: 'You can also write to me directly',
@@ -476,29 +442,23 @@ export default function Home() {
                 <meta
                     head-key="theme-color"
                     name="theme-color"
-                    content="#f5efff"
+                    content="#111214"
                 />
             </Head>
 
             <main id="main-content" className="frontend-main overflow-clip">
-                <div className="samurai-motion-system" aria-hidden="true">
-                    <span className="samurai-system-line samurai-system-line-one" />
-                    <span className="samurai-system-line samurai-system-line-two" />
-                    <span className="samurai-system-line samurai-system-line-three" />
-                    <span className="samurai-system-line samurai-system-line-four" />
-                    <span className="samurai-system-leaf samurai-system-leaf-one" />
-                    <span className="samurai-system-leaf samurai-system-leaf-two" />
-                </div>
-                <Elias
-                    showNavbar={false}
-                    nameCycle={[
-                        'JUAN\nSEGUNDO\nCIAN',
-                        'フアン\nセグンド\nシアン',
-                    ]}
-                    intro={{
-                        roles: content.hero.roles,
-                        headline: content.hero.headline,
-                        description: content.hero.description,
+                <RoninHero
+                    name="Juan Segundo Cian"
+                    roles={content.hero.roles}
+                    headline={content.hero.headline.join(' ')}
+                    description={content.hero.description}
+                    primaryAction={{
+                        label: content.hero.primaryAction,
+                        href: '#proyectos',
+                    }}
+                    secondaryAction={{
+                        label: content.hero.secondaryAction,
+                        href: '#contacto',
                     }}
                 />
 
@@ -506,22 +466,20 @@ export default function Home() {
                     className="border-b border-border"
                     aria-labelledby="intro-heading"
                 >
-                    <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[0.26fr_0.74fr] lg:gap-20 lg:px-12 lg:py-44">
+                    <div className="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-32 lg:px-12 lg:py-40">
+                        <h2 id="intro-heading" className="sr-only">
+                            {content.intro.label}
+                        </h2>
                         <Reveal>
-                            <p className="frontend-mono text-xs text-accent">
-                                {content.intro.label}
-                            </p>
-                        </Reveal>
-                        <Reveal>
-                            <h2
-                                id="intro-heading"
-                                className="max-w-5xl font-display text-[clamp(2.6rem,6.1vw,7rem)] leading-[0.9] font-medium tracking-[-0.085em]"
-                            >
-                                {content.intro.title}
-                            </h2>
-                            <p className="mt-8 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-                                {content.intro.body}
-                            </p>
+                            <TestimonialsSplit
+                                items={content.intro.statements}
+                                portrait={frontendPortrait}
+                                monogram="JSC"
+                                labels={{
+                                    next: content.intro.next,
+                                    goTo: content.intro.goTo,
+                                }}
+                            />
                         </Reveal>
                     </div>
                 </section>
@@ -534,12 +492,12 @@ export default function Home() {
                     <div className="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-32 lg:px-12 lg:py-44">
                         <Reveal className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
                             <div>
-                                <p className="frontend-mono text-xs text-accent">
+                                <p className="archive-label">
                                     {content.projectsHeading.label}
                                 </p>
                                 <h2
                                     id="work-heading"
-                                    className="mt-5 max-w-3xl font-display text-[clamp(3rem,7.2vw,8rem)] leading-[0.82] font-medium tracking-[-0.1em]"
+                                    className="archive-title mt-5 max-w-3xl text-[clamp(3rem,7.2vw,8rem)]"
                                 >
                                     {content.projectsHeading.title.map(
                                         (line) => (
@@ -560,6 +518,10 @@ export default function Home() {
                                 projects={content.projects}
                                 labels={{
                                     visit: content.projectsHeading.visit,
+                                    visitSite:
+                                        content.projectsHeading.visitSite,
+                                    newTab: content.projectsHeading.newTab,
+                                    site: content.projectsHeading.site,
                                 }}
                             />
                         </Reveal>
@@ -574,12 +536,12 @@ export default function Home() {
                     <div className="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-32 lg:px-12 lg:py-44">
                         <Reveal className="grid gap-10 border-b border-border pb-12 lg:grid-cols-[0.7fr_0.3fr] lg:gap-20">
                             <div>
-                                <p className="frontend-mono text-xs text-accent">
+                                <p className="archive-label">
                                     {content.servicesHeading.label}
                                 </p>
                                 <h2
                                     id="services-heading"
-                                    className="mt-5 max-w-4xl font-display text-[clamp(3rem,6.8vw,7rem)] leading-[0.84] font-medium tracking-[-0.095em]"
+                                    className="archive-title mt-5 max-w-4xl text-[clamp(3rem,6.8vw,7rem)]"
                                 >
                                     {content.servicesHeading.title.map(
                                         (line) => (
@@ -600,12 +562,12 @@ export default function Home() {
                                     key={service.number}
                                     href="#contacto"
                                     data-motion-reveal
-                                    className="group grid grid-cols-[42px_1fr_auto] items-start gap-4 border-b border-border py-7 transition-colors duration-200 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none focus-visible:ring-inset sm:grid-cols-[72px_0.8fr_1fr_auto] sm:items-center sm:gap-6 sm:py-9"
+                                    className="group grid grid-cols-[42px_1fr_auto] items-start gap-4 border-b border-border py-7 transition-colors duration-200 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none focus-visible:ring-inset sm:grid-cols-[72px_0.8fr_1fr_auto] sm:items-center sm:gap-6 sm:py-9"
                                 >
-                                    <span className="frontend-mono text-xs text-accent">
+                                    <span className="frontend-mono text-xs text-muted-foreground">
                                         {service.number}
                                     </span>
-                                    <h3 className="font-display text-xl leading-tight tracking-[-0.05em] sm:text-3xl">
+                                    <h3 className="font-display text-2xl leading-tight sm:text-3xl">
                                         {service.title}
                                     </h3>
                                     <p className="col-start-2 max-w-md text-sm leading-6 text-muted-foreground sm:col-start-auto">
@@ -613,7 +575,7 @@ export default function Home() {
                                     </p>
                                     <ArrowUpRight
                                         aria-hidden="true"
-                                        className="text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-accent"
+                                        className="text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-accent-ink"
                                         size={21}
                                         strokeWidth={1.5}
                                     />
@@ -629,12 +591,12 @@ export default function Home() {
                 >
                     <div className="mx-auto grid max-w-[1440px] gap-14 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[0.46fr_0.54fr] lg:gap-24 lg:px-12 lg:py-44">
                         <Reveal>
-                            <p className="frontend-mono text-xs text-accent">
+                            <p className="archive-label">
                                 {content.process.label}
                             </p>
                             <h2
                                 id="method-heading"
-                                className="mt-5 max-w-xl font-display text-[clamp(3rem,6vw,6.8rem)] leading-[0.84] font-medium tracking-[-0.095em]"
+                                className="archive-title mt-5 max-w-xl text-[clamp(3rem,6vw,6.8rem)]"
                             >
                                 {content.process.title}
                             </h2>
@@ -648,10 +610,10 @@ export default function Home() {
                                     key={step.number}
                                     className="grid grid-cols-[42px_0.8fr_1fr] gap-4 border-b border-border py-6 sm:grid-cols-[64px_0.8fr_1fr] sm:gap-6 sm:py-8"
                                 >
-                                    <span className="frontend-mono text-xs text-accent">
+                                    <span className="frontend-mono text-xs text-muted-foreground">
                                         {step.number}
                                     </span>
-                                    <h3 className="font-display text-xl tracking-[-0.05em] sm:text-2xl">
+                                    <h3 className="font-display text-xl sm:text-2xl">
                                         {step.title}
                                     </h3>
                                     <p className="col-start-2 text-sm leading-6 text-muted-foreground sm:col-start-auto">
@@ -670,14 +632,14 @@ export default function Home() {
                 >
                     <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[0.25fr_0.75fr] lg:gap-20 lg:px-12 lg:py-44">
                         <Reveal>
-                            <p className="frontend-mono text-xs text-accent">
+                            <p className="archive-label">
                                 {content.profile.label}
                             </p>
                         </Reveal>
                         <Reveal>
                             <h2
                                 id="about-heading"
-                                className="max-w-5xl font-display text-[clamp(2.8rem,6vw,7rem)] leading-[0.88] font-medium tracking-[-0.09em]"
+                                className="archive-title max-w-5xl text-[clamp(2.8rem,6vw,7rem)]"
                             >
                                 {content.profile.title}
                             </h2>
@@ -686,7 +648,7 @@ export default function Home() {
                             </p>
                             <a
                                 href="#contacto"
-                                className="group mt-9 inline-flex min-h-11 items-center gap-3 text-sm font-semibold text-foreground transition-colors duration-200 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                                className="group mt-9 inline-flex min-h-11 items-center gap-3 text-sm font-semibold text-foreground transition-colors duration-200 hover:text-accent-ink focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none"
                             >
                                 {content.profile.action}
                                 <ArrowUpRight
@@ -696,7 +658,7 @@ export default function Home() {
                                 />
                             </a>
                             <div className="mt-14 grid gap-3 border-t border-border pt-5 sm:grid-cols-3">
-                                <p className="frontend-mono text-[10px] tracking-[0.12em] text-accent uppercase">
+                                <p className="frontend-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
                                     {content.profile.credentialsLabel}
                                 </p>
                                 <div className="grid gap-3 sm:col-span-2">
@@ -722,12 +684,12 @@ export default function Home() {
                 >
                     <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[0.25fr_0.75fr] lg:gap-20 lg:px-12 lg:py-36">
                         <Reveal>
-                            <p className="frontend-mono text-xs text-accent">
+                            <p className="archive-label">
                                 {content.stack.label}
                             </p>
                             <h2
                                 id="stack-heading"
-                                className="mt-5 max-w-xs font-display text-4xl leading-[0.88] tracking-[-0.08em] sm:text-5xl"
+                                className="archive-title mt-5 max-w-xs text-4xl sm:text-5xl"
                             >
                                 {content.stack.title}
                             </h2>
@@ -736,7 +698,7 @@ export default function Home() {
                             {frontendTechnologies.map((technology) => (
                                 <span
                                     key={technology}
-                                    className="border border-border px-4 py-3 font-display text-lg tracking-[-0.04em] transition-colors duration-200 hover:border-accent hover:text-accent"
+                                    className="border border-border px-4 py-3 font-display text-lg transition-colors duration-200 hover:border-accent-ink hover:text-accent-ink"
                                 >
                                     {technology}
                                 </span>
@@ -754,12 +716,10 @@ export default function Home() {
                 >
                     <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[0.25fr_0.75fr] lg:gap-20 lg:px-12 lg:py-36">
                         <Reveal>
-                            <p className="frontend-mono text-xs text-accent">
-                                {content.faq.label}
-                            </p>
+                            <p className="archive-label">{content.faq.label}</p>
                             <h2
                                 id="faq-heading"
-                                className="mt-5 max-w-xs font-display text-4xl leading-[0.86] tracking-[-0.08em] sm:text-5xl"
+                                className="archive-title mt-5 max-w-xs text-4xl sm:text-5xl"
                             >
                                 {content.faq.title}
                             </h2>
@@ -770,7 +730,7 @@ export default function Home() {
                                     key={question}
                                     className="group border-b border-border"
                                 >
-                                    <summary className="flex min-h-20 cursor-pointer list-none items-center justify-between gap-5 py-5 font-display text-lg tracking-[-0.04em] transition-colors duration-200 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none focus-visible:ring-inset sm:text-2xl [&::-webkit-details-marker]:hidden">
+                                    <summary className="flex min-h-20 cursor-pointer list-none items-center justify-between gap-5 py-5 font-display text-lg transition-colors duration-200 hover:text-accent-ink focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none focus-visible:ring-inset sm:text-2xl [&::-webkit-details-marker]:hidden">
                                         <span>{question}</span>
                                         <ChevronDown
                                             aria-hidden="true"
@@ -793,19 +753,15 @@ export default function Home() {
                     className="relative isolate scroll-mt-24 overflow-hidden bg-muted"
                     aria-labelledby="contact-heading"
                 >
-                    <div
-                        data-motion-parallax
-                        className="frontend-gradient-orb pointer-events-none absolute top-[-20%] -right-32 h-[520px] w-[520px] rounded-full opacity-70"
-                    />
-                    <div className="frontend-grid pointer-events-none absolute inset-0 opacity-30" />
+                    <div className="frontend-mist pointer-events-none absolute inset-0" />
                     <div className="relative mx-auto grid max-w-[1440px] gap-14 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[0.72fr_1.28fr] lg:gap-24 lg:px-12 lg:py-44">
                         <Reveal>
-                            <p className="frontend-mono text-xs text-accent">
+                            <p className="archive-label">
                                 {content.contact.label}
                             </p>
                             <h2
                                 id="contact-heading"
-                                className="mt-5 max-w-3xl font-display text-[clamp(3.5rem,7.5vw,8.5rem)] leading-[0.78] font-medium tracking-[-0.1em]"
+                                className="archive-title mt-5 max-w-3xl text-[clamp(3rem,5.4vw,6.2rem)]"
                             >
                                 {content.contact.title}
                             </h2>
@@ -818,7 +774,7 @@ export default function Home() {
                                 </span>
                                 <a
                                     href="mailto:juansegundocian@gmail.com"
-                                    className="mt-2 inline-block font-display text-lg tracking-[-0.04em] transition-colors hover:text-accent"
+                                    className="mt-2 inline-block text-lg font-medium transition-colors hover:text-accent-ink"
                                 >
                                     juansegundocian@gmail.com
                                 </a>

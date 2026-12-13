@@ -1,43 +1,36 @@
 import { Link, router } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import type { FrontendProject } from '@/data/frontend-projects';
 import { show } from '@/routes/projects';
-
-export interface PanelProject {
-    slug: string;
-    number: string;
-    name: string;
-    category: string;
-    description: string;
-    url: string;
-    host: string;
-    mark: string;
-    logo: string;
-}
 
 export interface ProjectPanelsLabels {
     visit: string;
+    visitSite: string;
+    newTab: string;
+    site: string;
 }
 
 const PROJECT_EXIT_DURATION = 480;
 
 function ProjectPanel({
     project,
-    index,
+    total,
     labels,
 }: {
-    project: PanelProject;
-    index: number;
+    project: FrontendProject;
+    total: number;
     labels: ProjectPanelsLabels;
 }) {
     const [isLeaving, setIsLeaving] = useState(false);
     const timeoutRef = useRef<number | undefined>(undefined);
+    const caseStudyUrl = show.url(project.slug);
 
     useEffect(() => {
         return () => window.clearTimeout(timeoutRef.current);
     }, []);
 
-    const handleClick = (event: MouseEvent<Element>) => {
+    const handleCaseStudyClick = (event: MouseEvent<Element>) => {
         if (
             event.defaultPrevented ||
             event.button !== 0 ||
@@ -58,73 +51,90 @@ function ProjectPanel({
         setIsLeaving(true);
 
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            router.visit(show.url(project.slug));
+            router.visit(caseStudyUrl);
 
             return;
         }
 
         timeoutRef.current = window.setTimeout(() => {
-            router.visit(show.url(project.slug));
+            router.visit(caseStudyUrl);
         }, PROJECT_EXIT_DURATION);
     };
 
     return (
         <article
-            className={`samurai-project samurai-project-${index % 2 === 0 ? 'left' : 'right'} ${isLeaving ? 'is-leaving' : ''}`}
+            className={`archive-entry ${isLeaving ? 'is-leaving' : ''}`}
+            aria-labelledby={`project-${project.slug}`}
         >
-            <Link
-                href={show.url(project.slug)}
-                onClick={handleClick}
-                className="samurai-project-link"
-                aria-label={`${labels.visit}: ${project.name}`}
-            >
-                <div className="samurai-project-art">
-                    <span
-                        className="samurai-project-brush"
-                        aria-hidden="true"
-                    />
-                    <span
-                        className="samurai-project-wind samurai-project-wind-one"
-                        aria-hidden="true"
-                    />
-                    <span
-                        className="samurai-project-wind samurai-project-wind-two"
-                        aria-hidden="true"
-                    />
-                    <div className="samurai-project-seal">
-                        <span>{project.number}</span>
-                        <img src={project.logo} alt="" aria-hidden="true" />
-                    </div>
-                    <span
-                        className="samurai-project-art-mark"
-                        aria-hidden="true"
-                    >
-                        {project.mark}
-                    </span>
-                </div>
+            <p className="archive-entry__index">
+                <strong>{project.number}</strong>
+                <span>/ {String(total).padStart(2, '0')}</span>
+            </p>
 
-                <div className="samurai-project-copy">
-                    <div className="samurai-project-meta">
-                        <span>
-                            {project.number} / {project.category}
-                        </span>
-                        <ArrowUpRight
-                            aria-hidden="true"
-                            size={19}
-                            strokeWidth={1.5}
-                        />
-                    </div>
-                    <h3>{project.name}</h3>
-                    <p>{project.description}</p>
-                    <div className="samurai-project-footer">
-                        <span>{project.host}</span>
-                        <span className="samurai-project-visit">
-                            {labels.visit}
-                            <ArrowUpRight aria-hidden="true" size={15} />
-                        </span>
-                    </div>
-                </div>
+            <Link
+                href={caseStudyUrl}
+                onClick={handleCaseStudyClick}
+                className="archive-entry__shot"
+                tabIndex={-1}
+            >
+                <span className="archive-entry__caption" aria-hidden="true">
+                    {project.host}
+                </span>
+                <span className="archive-entry__frame">
+                    <img
+                        src={project.screenshot}
+                        alt={project.screenshotAlt}
+                        width={1440}
+                        height={900}
+                        loading="lazy"
+                        decoding="async"
+                    />
+                </span>
             </Link>
+
+            <div className="archive-entry__body">
+                <p className="archive-entry__category">{project.category}</p>
+                <h3
+                    id={`project-${project.slug}`}
+                    className="archive-entry__title"
+                >
+                    <Link href={caseStudyUrl} onClick={handleCaseStudyClick}>
+                        {project.name}
+                    </Link>
+                </h3>
+                <p className="archive-entry__description">
+                    {project.description}
+                </p>
+
+                <dl className="archive-entry__facts">
+                    <dt>{labels.site}</dt>
+                    <dd>{project.host}</dd>
+                </dl>
+
+                <div className="archive-entry__actions">
+                    <Link
+                        href={caseStudyUrl}
+                        onClick={handleCaseStudyClick}
+                        className="archive-link archive-link--primary"
+                        aria-label={`${labels.visit}: ${project.name}`}
+                    >
+                        {labels.visit}
+                        <ArrowUpRight aria-hidden="true" size={16} />
+                    </Link>
+                    <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="archive-link archive-link--secondary"
+                    >
+                        {labels.visitSite}
+                        <span className="sr-only">
+                            {project.name} ({labels.newTab})
+                        </span>
+                        <ArrowUpRight aria-hidden="true" size={16} />
+                    </a>
+                </div>
+            </div>
         </article>
     );
 }
@@ -133,16 +143,16 @@ export default function ProjectPanels({
     projects,
     labels,
 }: {
-    projects: PanelProject[];
+    projects: FrontendProject[];
     labels: ProjectPanelsLabels;
 }) {
     return (
-        <div className="samurai-projects">
-            {projects.map((project, index) => (
+        <div className="archive-list">
+            {projects.map((project) => (
                 <ProjectPanel
                     key={project.url}
                     project={project}
-                    index={index}
+                    total={projects.length}
                     labels={labels}
                 />
             ))}

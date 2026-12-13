@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAppearance } from '@/hooks/use-appearance';
@@ -38,10 +38,13 @@ const labels = {
     },
 } as const;
 
+const HEADER_HEIGHT = 76;
+
 export default function SiteHeader() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isHydrated, setIsHydrated] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
+    const [isOverDarkHero, setIsOverDarkHero] = useState(false);
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const { language, setLanguage } = useSiteLanguage();
     const copy = labels[language];
@@ -52,12 +55,33 @@ export default function SiteHeader() {
     }, []);
 
     useEffect(() => {
-        const handleScroll = () => setIsScrolled(window.scrollY > 24);
+        const handleScroll = () => {
+            const darkHero = document.querySelector('[data-hero-dark]');
+
+            setIsScrolled(window.scrollY > 24);
+            setIsOverDarkHero(
+                darkHero !== null &&
+                    darkHero.getBoundingClientRect().bottom > HEADER_HEIGHT,
+            );
+        };
+
+        let frame = 0;
+        const handleNavigate = () => {
+            window.cancelAnimationFrame(frame);
+            frame = window.requestAnimationFrame(handleScroll);
+        };
+        const removeNavigateListener = router.on('navigate', handleNavigate);
 
         handleScroll();
         window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('resize', handleScroll);
 
-        return () => window.removeEventListener('scroll', handleScroll);
+        return () => {
+            window.cancelAnimationFrame(frame);
+            removeNavigateListener();
+            window.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('resize', handleScroll);
+        };
     }, []);
 
     useEffect(() => {
@@ -92,6 +116,8 @@ export default function SiteHeader() {
     return (
         <header
             className={`fixed inset-x-0 top-0 z-50 border-b ${
+                isOverDarkHero ? 'frontend-ink text-foreground' : ''
+            } ${
                 isScrolled
                     ? 'border-border/80 bg-background/90 backdrop-blur-md'
                     : 'border-transparent bg-transparent'
@@ -100,10 +126,10 @@ export default function SiteHeader() {
             <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
                 <Link
                     href="/"
-                    className="group flex items-center rounded-sm focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                    className="group flex items-center rounded-sm focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none"
                     aria-label="Juan Segundo Cian, inicio"
                 >
-                    <span className="font-display text-base font-semibold tracking-[-0.04em]">
+                    <span className="font-display text-base font-semibold">
                         Juan Segundo Cian
                     </span>
                 </Link>
@@ -120,7 +146,7 @@ export default function SiteHeader() {
                         <a
                             key={item.href}
                             href={item.href}
-                            className="rounded-sm px-1 py-2 text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                            className="rounded-sm px-1 py-2 text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none"
                         >
                             {item.label}
                         </a>
@@ -131,7 +157,7 @@ export default function SiteHeader() {
                     <button
                         type="button"
                         onClick={toggleLanguage}
-                        className="rounded-sm px-2 py-2 font-mono text-[10px] font-semibold tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                        className="rounded-sm px-2 py-2 font-mono text-[10px] font-semibold tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none"
                         aria-label={`${copy.language}: ${language === 'es' ? 'English' : 'Español'}`}
                     >
                         {language === 'es' ? 'EN' : 'ES'}
@@ -139,7 +165,7 @@ export default function SiteHeader() {
                     <button
                         type="button"
                         onClick={toggleAppearance}
-                        className="flex h-10 w-10 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                        className="flex h-10 w-10 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none"
                         aria-label={
                             isHydrated && resolvedAppearance === 'dark'
                                 ? copy.lightMode
@@ -162,7 +188,7 @@ export default function SiteHeader() {
                     </button>
                     <a
                         href="#contacto"
-                        className="inline-flex h-10 items-center gap-2 bg-accent px-4 text-sm font-semibold text-accent-foreground focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                        className="inline-flex h-10 items-center gap-2 bg-accent px-4 text-sm font-semibold text-accent-foreground transition-colors hover:bg-[var(--cv-accent-hover)] focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                     >
                         {copy.contact}
                     </a>
@@ -171,7 +197,7 @@ export default function SiteHeader() {
                 <button
                     type="button"
                     onClick={() => setIsMenuOpen((open) => !open)}
-                    className="flex h-11 w-11 items-center justify-center rounded-sm border border-border text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none lg:hidden"
+                    className="flex h-11 w-11 items-center justify-center rounded-sm border border-border text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none lg:hidden"
                     aria-label={isMenuOpen ? copy.closeMenu : copy.openMenu}
                     aria-expanded={isMenuOpen}
                     aria-controls="mobile-navigation"
@@ -204,7 +230,7 @@ export default function SiteHeader() {
                             key={item.href}
                             href={item.href}
                             onClick={() => setIsMenuOpen(false)}
-                            className="flex items-center justify-between border-b border-border py-5 font-display text-3xl tracking-[-0.04em] transition-colors duration-200 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                            className="flex items-center justify-between border-b border-border py-5 font-display text-3xl transition-colors duration-200 hover:text-accent-ink focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none"
                         >
                             <span>{item.label}</span>
                             <span className="frontend-mono text-xs text-muted-foreground">
@@ -217,21 +243,21 @@ export default function SiteHeader() {
                     <button
                         type="button"
                         onClick={toggleLanguage}
-                        className="inline-flex h-12 items-center border border-border px-4 font-mono text-xs font-semibold tracking-[0.1em] text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                        className="inline-flex h-12 items-center border border-border px-4 font-mono text-xs font-semibold tracking-[0.1em] text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none"
                     >
                         {language === 'es' ? 'EN' : 'ES'}
                     </button>
                     <a
                         href="#contacto"
                         onClick={() => setIsMenuOpen(false)}
-                        className="inline-flex h-12 flex-1 items-center justify-center bg-accent px-5 text-sm font-semibold text-accent-foreground focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                        className="inline-flex h-12 flex-1 items-center justify-center bg-accent px-5 text-sm font-semibold text-accent-foreground transition-colors hover:bg-[var(--cv-accent-hover)] focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none"
                     >
                         {copy.contact}
                     </a>
                     <button
                         type="button"
                         onClick={toggleAppearance}
-                        className="flex h-12 w-12 items-center justify-center border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                        className="flex h-12 w-12 items-center justify-center border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:outline-none"
                         aria-label={copy.changeTheme}
                     >
                         {isHydrated && resolvedAppearance === 'dark' ? (

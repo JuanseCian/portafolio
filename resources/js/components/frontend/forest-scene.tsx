@@ -22,20 +22,20 @@ type WindStroke = {
 
 const FOREST_COLORS = {
     light: {
-        atmosphere: '#dbe7dc',
-        canopyBack: '#587c62',
-        canopyFront: '#183c2a',
-        ground: '#132f22',
-        sun: '#e4a24e',
-        wind: '#a86a3d',
+        atmosphere: '#f2eee7',
+        canopyBack: '#bdb6aa',
+        canopyFront: '#3a3b3f',
+        ground: '#2a2b2f',
+        sun: '#d4c6b4',
+        wind: '#9c362c',
     },
     dark: {
-        atmosphere: '#0b1512',
-        canopyBack: '#3d624d',
-        canopyFront: '#071a13',
-        ground: '#06100c',
-        sun: '#d9e2c8',
-        wind: '#d59558',
+        atmosphere: '#111214',
+        canopyBack: '#2c2e33',
+        canopyFront: '#0b0c0d',
+        ground: '#08090a',
+        sun: '#e9e2d6',
+        wind: '#d9705f',
     },
 } as const;
 

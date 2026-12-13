@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import SceneBoundary from '@/components/frontend/scene-boundary';
 import { useSiteLanguage } from '@/components/frontend/site-language';
 import {
     frontendProjects,
@@ -69,9 +70,11 @@ export default function Project({ projectSlug }: ProjectPageProps) {
     return (
         <>
             <main className="forest-page overflow-clip">
-                <Suspense fallback={null}>
-                    <ForestScene />
-                </Suspense>
+                <SceneBoundary>
+                    <Suspense fallback={null}>
+                        <ForestScene />
+                    </Suspense>
+                </SceneBoundary>
                 <div className="forest-atmosphere" aria-hidden="true">
                     <span className="forest-orb forest-sun" />
                     <span className="forest-orb forest-moon" />
@@ -117,20 +120,14 @@ export default function Project({ projectSlug }: ProjectPageProps) {
                         </div>
 
                         <div className="forest-arrival-card">
-                            <div className="forest-card-art">
-                                <span className="forest-card-ring" />
-                                <span className="forest-card-mark">
-                                    {project.mark}
-                                </span>
-                                <img
-                                    src={project.logo}
-                                    alt=""
-                                    aria-hidden="true"
-                                />
-                                <span className="forest-card-number">
-                                    {project.number}
-                                </span>
-                            </div>
+                            <img
+                                className="forest-card-shot"
+                                src={project.screenshot}
+                                alt={project.screenshotAlt}
+                                width={1440}
+                                height={900}
+                                decoding="async"
+                            />
                             <div className="forest-card-footer">
                                 <span>{project.host}</span>
                                 <span>{labels.overview}</span>

@@ -10,6 +10,8 @@ export type FrontendProject = {
     host: string;
     mark: string;
     logo: string;
+    screenshot: string;
+    screenshotAlt: string;
 };
 
 export const frontendProjects: Record<SiteLanguage, FrontendProject[]> = {
@@ -25,6 +27,8 @@ export const frontendProjects: Record<SiteLanguage, FrontendProject[]> = {
             host: 'deliciassn.com',
             mark: 'Delicias',
             logo: '/assets/img/icono_delicias.webp',
+            screenshot: '/assets/img/projects/delicias-sn.webp',
+            screenshotAlt: 'Captura de la portada de Delicias SN',
         },
         {
             slug: 'desarrollo-humano-sn',
@@ -37,6 +41,8 @@ export const frontendProjects: Record<SiteLanguage, FrontendProject[]> = {
             host: 'desarrollohumanosn.com',
             mark: 'Desarrollo humano',
             logo: '/assets/img/SN_icono.webp',
+            screenshot: '/assets/img/projects/desarrollo-humano-sn.webp',
+            screenshotAlt: 'Captura de la portada de Desarrollo Humano SN',
         },
     ],
     en: [
@@ -51,6 +57,8 @@ export const frontendProjects: Record<SiteLanguage, FrontendProject[]> = {
             host: 'deliciassn.com',
             mark: 'Delicias',
             logo: '/assets/img/icono_delicias.webp',
+            screenshot: '/assets/img/projects/delicias-sn.webp',
+            screenshotAlt: 'Screenshot of the Delicias SN home page',
         },
         {
             slug: 'desarrollo-humano-sn',
@@ -63,6 +71,8 @@ export const frontendProjects: Record<SiteLanguage, FrontendProject[]> = {
             host: 'desarrollohumanosn.com',
             mark: 'Human development',
             logo: '/assets/img/SN_icono.webp',
+            screenshot: '/assets/img/projects/desarrollo-humano-sn.webp',
+            screenshotAlt: 'Screenshot of the Desarrollo Humano SN home page',
         },
     ],
 };

@@ -4,7 +4,7 @@ import { store } from '@/actions/App/Http/Controllers/Frontend/ContactController
 import { useSiteLanguage } from '@/components/frontend/site-language';
 
 const inputClassName =
-    'w-full border border-foreground/20 bg-foreground/[0.04] px-4 py-3 text-sm text-foreground outline-none placeholder:text-foreground/40 focus:border-accent focus:ring-2 focus:ring-accent/30';
+    'w-full rounded-sm border border-foreground/35 bg-foreground/[0.04] px-4 py-3 text-sm text-foreground outline-none placeholder:text-foreground/40 focus:border-accent-ink focus:ring-2 focus:ring-accent-ink/30';
 
 const copy = {
     es: {
@@ -81,7 +81,7 @@ function FieldError({ message }: { message?: string }) {
     }
 
     return (
-        <p className="mt-2 text-xs text-[#ffb38a]" role="alert">
+        <p className="mt-2 text-xs text-destructive" role="alert">
             {message}
         </p>
     );
@@ -223,7 +223,7 @@ export default function ContactForm() {
                             type="submit"
                             disabled={processing}
                             data-magnetic
-                            className="inline-flex items-center gap-3 border border-accent/60 px-5 py-3 text-sm font-semibold text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-wait disabled:opacity-60"
+                            className="inline-flex min-h-12 items-center gap-3 rounded-sm bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground transition-colors hover:bg-[var(--cv-accent-hover)] focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:cursor-wait disabled:opacity-60"
                         >
                             {processing ? labels.sending : labels.submit}
                             <ArrowUpRight aria-hidden="true" size={17} />
@@ -232,7 +232,7 @@ export default function ContactForm() {
 
                     {recentlySuccessful && (
                         <p
-                            className="text-sm font-medium text-accent"
+                            className="text-sm font-medium text-accent-ink"
                             role="status"
                         >
                             {labels.success}
